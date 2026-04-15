@@ -1,0 +1,159 @@
+# Kafka for local development. `docker compose up -d` still starts only Kafka + Zookeeper.
+# To run the full backend stack in containers, use `docker compose --profile app up -d --build`.
+services:
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.5.0
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    ports:
+      - "2181:2181"
+
+  kafka:
+    image: confluentinc/cp-kafka:7.5.0
+    depends_on:
+      - zookeeper
+    ports:
+      - "9092:9092"
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:29092,PLAINTEXT_HOST://0.0.0.0:9092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:29092,PLAINTEXT_HOST://localhost:9092
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+
+  user:
+    profiles: ["app"]
+    build:
+      context: .
+      dockerfile: services/user/Dockerfile
+    env_file:
+      - ./services/user/.env
+    environment:
+      PORT: 3001
+      KAFKA_BROKERS: kafka:29092
+    depends_on:
+      - kafka
+    ports:
+      - "3001:3001"
+
+  profile:
+    profiles: ["app"]
+    build:
+      context: .
+      dockerfile: services/profile/Dockerfile
+    env_file:
+      - ./services/profile/.env
+    environment:
+      PORT: 3002
+      KAFKA_BROKERS: kafka:29092
+    depends_on:
+      - kafka
+    ports:
+      - "3002:3002"
+
+  availability:
+    profiles: ["app"]
+    build:
+      context: .
+      dockerfile: services/availability/Dockerfile
+    env_file:
+      - ./services/availability/.env
+    environment:
+      PORT: 3003
+      KAFKA_BROKERS: kafka:29092
+    depends_on:
+      - kafka
+    ports:
+      - "3003:3003"
+
+  matching:
+    profiles: ["app"]
+    build:
+      context: .
+      dockerfile: services/matching/Dockerfile
+    env_file:
+      - ./services/matching/.env
+    environment:
+      PORT: 3004
+      KAFKA_BROKERS: kafka:29092
+    depends_on:
+      - kafka
+    ports:
+      - "3004:3004"
+
+  session:
+    profiles: ["app"]
+    build:
+      context: .
+      dockerfile: services/session/Dockerfile
+    env_file:
+      - ./services/session/.env
+    environment:
+      PORT: 3005
+      KAFKA_BROKERS: kafka:29092
+    depends_on:
+      - kafka
+    ports:
+      - "3005:3005"
+
+  notification:
+    profiles: ["app"]
+    build:
+      context: .
+      dockerfile: services/notification/Dockerfile
+    env_file:
+      - ./services/notification/.env
+    environment:
+      PORT: 3006
+      KAFKA_BROKERS: kafka:29092
+    depends_on:
+      - kafka
+    ports:
+      - "3006:3006"
+
+  messaging:
+    profiles: ["app"]
+    build:
+      context: .
+      dockerfile: services/messaging/Dockerfile
+    env_file:
+      - ./services/messaging/.env
+    environment:
+      PORT: 3007
+      KAFKA_BROKERS: kafka:29092
+    depends_on:
+      - kafka
+    ports:
+      - "3007:3007"
+
+  gateway:
+    profiles: ["app"]
+    build:
+      context: .
+      dockerfile: gateway/Dockerfile
+    env_file:
+      - ./gateway/.env
+    environment:
+      PORT: 4000
+      SERVICE_USER_URL: http://user:3001
+      SERVICE_PROFILE_URL: http://profile:3002
+      SERVICE_AVAILABILITY_URL: http://availability:3003
+      SERVICE_MATCHING_URL: http://matching:3004
+      SERVICE_SESSION_URL: http://session:3005
+      SERVICE_NOTIFICATION_URL: http://notification:3006
+      SERVICE_MESSAGING_URL: http://messaging:3007
+    depends_on:
+      - user
+      - profile
+      - availability
+      - matching
+      - session
+      - notification
+      - messaging
+    ports:
+      - "4000:4000"

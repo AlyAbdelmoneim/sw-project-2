@@ -1,0 +1,34 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model StudySession {
+  id               String   @id @default(uuid())
+  creatorId        String
+  topic            String
+  startsAt         DateTime
+  durationMinutes  Int
+  sessionType      String
+  roomOrLink       String?
+  creatorContact   String?
+  cancelled        Boolean  @default(false)
+  createdAt        DateTime @default(now())
+  participants     SessionParticipant[]
+}
+
+model SessionParticipant {
+  id              String       @id @default(uuid())
+  sessionId       String
+  userId          String
+  contactSnapshot String?
+  session         StudySession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@unique([sessionId, userId])
+  @@index([userId])
+}

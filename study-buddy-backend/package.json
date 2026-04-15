@@ -1,0 +1,28 @@
+{
+  "name": "study-buddy-backend",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "gateway",
+    "services/*"
+  ],
+  "scripts": {
+    "postinstall": "npm run db:generate",
+    "build": "npm run build --workspaces --if-present",
+    "db:generate": "npm run prisma:generate --workspaces --if-present",
+    "db:migrate": "npm run prisma:migrate --workspaces --if-present",
+    "kafka:up": "docker compose up -d",
+    "kafka:down": "docker compose down",
+    "docker:app:up": "docker compose --profile app up -d --build",
+    "docker:app:down": "docker compose --profile app down",
+    "docker:app:logs": "docker compose --profile app logs -f",
+    "dev:all": "concurrently -k -n user,profile,availability,matching,session,notification,messaging,gateway -c blue,cyan,green,yellow,magenta,red,white,gray \"sh -c 'cd services/user && npm run dev'\" \"sh -c 'cd services/profile && npm run dev'\" \"sh -c 'cd services/availability && npm run dev'\" \"sh -c 'cd services/matching && npm run dev'\" \"sh -c 'cd services/session && npm run dev'\" \"sh -c 'cd services/notification && npm run dev'\" \"sh -c 'cd services/messaging && npm run dev'\" \"sh -c 'cd gateway && npm run dev'\""
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "typescript": "^5.6.3"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

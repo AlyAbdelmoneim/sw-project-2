@@ -1,0 +1,50 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model PreferenceSnapshot {
+  userId     String   @id
+  studyPace  String?
+  studyMode  String?
+  groupSize  Int?
+  studyStyle String?
+  coursesJson String  @default("[]")
+  topicsJson  String  @default("[]")
+  updatedAt  DateTime @updatedAt
+}
+
+model AvailabilitySnapshot {
+  userId    String   @id
+  slotsJson String   @default("[]")
+  updatedAt DateTime @updatedAt
+}
+
+model MatchCandidate {
+  id            String @id @default(uuid())
+  userId        String
+  matchedUserId String
+  score         Float
+  explanationsJson String @default("[]")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@unique([userId, matchedUserId])
+  @@index([userId])
+}
+
+model BuddyRequest {
+  id         String   @id @default(uuid())
+  fromUserId String
+  toUserId   String
+  status     String
+  createdAt  DateTime @default(now())
+
+  @@index([toUserId])
+  @@index([fromUserId])
+}

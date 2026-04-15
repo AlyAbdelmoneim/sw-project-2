@@ -1,0 +1,37 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Profile {
+  id           String   @id @default(uuid())
+  userId       String   @unique
+  studyPace    String?
+  studyMode    String?
+  groupSize    Int?
+  studyStyle   String?
+  updatedAt    DateTime @updatedAt
+  createdAt    DateTime @default(now())
+  courses      Course[]
+  topics       Topic[]
+}
+
+model Course {
+  id        String  @id @default(uuid())
+  profileId String
+  code      String
+  name      String
+  profile   Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+}
+
+model Topic {
+  id        String  @id @default(uuid())
+  profileId String
+  label     String
+  profile   Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+}
